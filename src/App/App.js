@@ -5,9 +5,9 @@ const React = require('react');
 const { useTranslation } = require('react-i18next');
 const { useCore } = require('stremio/core');
 const { Router } = require('stremio-router');
-const { Shell, Chromecast, ServicesProvider, GamepadProvider } = require('stremio/services');
+const { Shell, Chromecast, Discord, ServicesProvider, GamepadProvider } = require('stremio/services');
 const { NotFound } = require('stremio/routes');
-const { FullscreenProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, CONSTANTS, useShell, useBinaryState, useProfile, withCoreSuspender, onFileDrop } = require('stremio/common');
+const { FullscreenProvider, PlatformProvider, ToastProvider, TooltipProvider, ShortcutsProvider, DiscordProvider, CONSTANTS, useShell, useBinaryState, useProfile, withCoreSuspender, onFileDrop } = require('stremio/common');
 const ServicesToaster = require('./ServicesToaster');
 const DeepLinkHandler = require('./DeepLinkHandler');
 const SearchParamsHandler = require('./SearchParamsHandler');
@@ -32,6 +32,7 @@ const App = () => {
     const services = React.useMemo(() => {
         return {
             shell: new Shell(),
+            discord: new Discord(),
             chromecast: new Chromecast(),
         };
     }, []);
@@ -101,6 +102,8 @@ const App = () => {
         services.chromecast.on('stateChanged', onChromecastStateChange);
         services.shell.start();
         services.chromecast.start();
+        services.discord.init(services.shell);
+
         window.services = services;
         return () => {
             services.shell.stop();
@@ -193,21 +196,23 @@ const App = () => {
                         <GamepadProvider enabled={gamepadSupportEnabled} onGuide={toggleGamepadModal}>
                             <ShortcutsProvider onShortcut={onShortcut}>
                                 <FullscreenProvider>
-                                    {
-                                        shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
-                                    }
-                                    {
-                                        gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
-                                    }
-                                    <ServicesToaster />
-                                    <DeepLinkHandler />
-                                    <SearchParamsHandler />
-                                    <UpdaterBanner className={styles['updater-banner-container']} />
-                                    <RouterWithProtectedRoutes
-                                        className={styles['router']}
-                                        viewsConfig={routerViewsConfig}
-                                        onPathNotMatch={onPathNotMatch}
-                                    />
+                                    <DiscordProvider>
+                                        {
+                                            shortcutModalOpen && <ShortcutsModal onClose={closeShortcutsModal}/>
+                                        }
+                                        {
+                                            gamepadModalOpen && <GamepadModal onClose={closeGamepadModal}/>
+                                        }
+                                        <ServicesToaster />
+                                        <DeepLinkHandler />
+                                        <SearchParamsHandler />
+                                        <UpdaterBanner className={styles['updater-banner-container']} />
+                                        <RouterWithProtectedRoutes
+                                            className={styles['router']}
+                                            viewsConfig={routerViewsConfig}
+                                            onPathNotMatch={onPathNotMatch}
+                                        />
+                                    </DiscordProvider>
                                 </FullscreenProvider>
                             </ShortcutsProvider>
                         </GamepadProvider>
