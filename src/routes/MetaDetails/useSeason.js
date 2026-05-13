@@ -1,8 +1,11 @@
 // Copyright (C) 2017-2023 Smart code 203358507
 
 const React = require('react');
+const { useNavigate, useSearchParams } = require('react-router-dom');
 
-const useSeason = (urlParams, queryParams) => {
+const useSeason = (urlParams) => {
+    const navigate = useNavigate();
+    const [queryParams] = useSearchParams();
     const season = React.useMemo(() => {
         return queryParams.has('season') && !isNaN(queryParams.get('season')) ?
             parseInt(queryParams.get('season'), 10)
@@ -13,11 +16,10 @@ const useSeason = (urlParams, queryParams) => {
         const nextQueryParams = new URLSearchParams(queryParams);
         nextQueryParams.set('season', season);
         const path = urlParams.path.endsWith('/') ?
-            urlParams.path.slice(0, -1):
+            urlParams.path.slice(0, -1) :
             urlParams.path;
-
-        window.location.replace(`#${path}?${nextQueryParams}`);
-    }, [urlParams, queryParams]);
+        navigate(`${path}?${nextQueryParams}`, { replace: true });
+    }, [urlParams, queryParams, navigate]);
     return [season, setSeason];
 };
 
